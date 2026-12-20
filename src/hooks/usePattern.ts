@@ -1,5 +1,6 @@
 import { useState, useMemo, useCallback } from "react";
 
+import { isPadNumber } from "@/lib/utils";
 import { useLocalStorage } from "./useLocalStorage";
 
 import type { Note, Pattern } from "@/lib/types";
@@ -68,9 +69,7 @@ const isValidNote = (note: unknown): note is Note => {
     note !== null &&
     typeof note === "object" &&
     "note" in note &&
-    typeof (note as { note: number }).note === "number" &&
-    (note as { note: number }).note >= 1 &&
-    (note as { note: number }).note <= 16
+    isPadNumber(note.note)
   );
 };
 
@@ -121,7 +120,8 @@ const padPatterns = (patterns: Pattern[]) => {
 const usePatterns = () => {
   const [patterns, setPatterns] = useLocalStorage(
     "pocketOperatorPatternGroups",
-    padPatterns([pattern1])
+    padPatterns([pattern1]),
+    isValidPatternSet
   );
 
   const [uploadingState, setUploadingState] = useState<

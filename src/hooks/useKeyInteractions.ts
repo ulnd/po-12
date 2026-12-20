@@ -21,6 +21,9 @@ const keymap = {
   v: 16,
 };
 
+const getPadForKey = (key: string) =>
+  /^[1-9]$/.test(key) ? Number(key) : keymap[key as keyof typeof keymap];
+
 /**
  * Allow the user to interact with the pocket operator with their keyboard.
  */
@@ -58,34 +61,25 @@ const useKeyInteractions = ({
      * Add a button to the keyed buttons array when a key is pressed.
      */
     const handleKeyDown = (event: KeyboardEvent) => {
-      const buttonNumber = Number.parseInt(event.key);
+      const buttonNumber = getPadForKey(event.key);
 
-      if (!isNaN(buttonNumber)) {
+      if (event.defaultPrevented || event.repeat || event.metaKey || event.ctrlKey || event.altKey) return;
+      if (event.target instanceof HTMLElement &&
+        event.target.closest("button, input, textarea, select, [contenteditable], [role=button]")) return;
+
+      if (typeof buttonNumber === "number") {
         onButtonClick(buttonNumber);
         setKeyedButtons((prev) => [...prev, buttonNumber]);
-      } else if (keymap[event.key as keyof typeof keymap]) {
-        onButtonClick(keymap[event.key as keyof typeof keymap]);
-        setKeyedButtons((prev) => [
-          ...prev,
-          keymap[event.key as keyof typeof keymap],
-        ]);
-      } else if (keyActions[event.key as keyof typeof keyActions]) {
+      } else if (Object.hasOwn(keyActions, event.key)) {
+        event.preventDefault();
         keyActions[event.key as keyof typeof keyActions]();
       }
     };
 
-    /**
-     * Remove a button from the keyed buttons array when a key is released.
-     */
     const handleKeyUp = (event: KeyboardEvent) => {
-      const buttonNumber = Number.parseInt(event.key);
-
-      if (!isNaN(buttonNumber)) {
+      const buttonNumber = getPadForKey(event.key);
+      if (typeof buttonNumber === "number") {
         setKeyedButtons((prev) => prev.filter((key) => key !== buttonNumber));
-      } else if (keymap[event.key as keyof typeof keymap]) {
-        setKeyedButtons((prev) =>
-          prev.filter((key) => key !== keymap[event.key as keyof typeof keymap])
-        );
       }
     };
 

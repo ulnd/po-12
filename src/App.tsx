@@ -4,7 +4,7 @@ import { useState, useEffect, useMemo } from "react";
 import { usePatterns } from "@/hooks/usePattern";
 import useCurrentBeat from "@/hooks/useCurrentBeat";
 
-import { SelectingMode } from "@/lib/utils";
+import { isPadNumber, SelectingMode } from "@/lib/utils";
 import InstructionsModal from "@/components/InstructionsPaper/InstructionsModal";
 import HelpButton from "@/components/HelpButton/HelpButton";
 import useIsTouchDevice from "@/hooks/useIsTouchDevice";
@@ -22,7 +22,11 @@ function App() {
 
   const [productTourMode, setProductTourMode] = useLocalStorage<
     "finished" | "intro" | "tour" | undefined
-  >("pocketOperatorProductTourMode", undefined);
+  >(
+    "pocketOperatorProductTourMode",
+    undefined,
+    (value) => value === "finished" || value === "intro" || value === "tour",
+  );
 
   // right when we start, transition in to showing the intro mode.
   // this makes sure the intro doesn't show up in the preview
@@ -45,6 +49,7 @@ function App() {
   const [selectedSound, setSelectedSound] = useLocalStorage(
     "pocketOperatorSelectedSound",
     1,
+    isPadNumber,
   );
 
   const resetSelectedSound = () => setSelectedSound(1);

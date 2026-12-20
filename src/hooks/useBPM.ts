@@ -7,7 +7,11 @@ import { MetronomeModes } from "@/lib/bpm";
  * Manage the BPM.
  */
 const useBPM = () => {
-  const [bpm, setBPM] = useLocalStorage("bpm", MetronomeModes.HIP_HOP);
+  const [bpm, setBPM] = useLocalStorage(
+    "bpm",
+    MetronomeModes.HIP_HOP,
+    (value) => typeof value === "number" && Number.isFinite(value) && value > 0
+  );
 
   /** Go to the next BPM, cycling through them. */
   const goToNextBPM = useCallback(

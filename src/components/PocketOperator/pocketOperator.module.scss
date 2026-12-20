@@ -1,4 +1,7 @@
 .cutout {
+  border: 0;
+  color: inherit;
+  font-family: inherit;
   $cc: 30;
   grid-row: row-top;
   background-color: rgba($cc, $cc, $cc, 0.5);

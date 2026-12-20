@@ -64,3 +64,6 @@ type AnimationState = {
 export type { AnimationState };
 
 export { SelectingMode, oneOver16, oneOver8 };
+
+export const isPadNumber = (value: unknown): value is number =>
+  typeof value === "number" && Number.isInteger(value) && value >= 1 && value <= 16;

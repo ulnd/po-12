@@ -1,4 +1,4 @@
-import { cn } from "@/lib/utils";
+import { cn, isPadNumber, SelectingMode } from "@/lib/utils";
 import type { Dispatch, SetStateAction } from "react";
 import NumberedButton from "./numberedButton";
 import useFigureAnimator from "@/hooks/useFigureAnimator";
@@ -6,7 +6,6 @@ import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import Button, { ButtonStatus } from "./POButton";
 import LCD from "../LCD";
 import classes from "./pocketOperator.module.scss";
-import { SelectingMode } from "@/lib/utils";
 import type { Note, Pattern } from "@/lib/types";
 import { importPatternFile, exportPatternFile } from "@/lib/file";
 
@@ -103,7 +102,11 @@ const PocketOperator = ({
   const [tumblerALevel, setTumblerALevel] = useState(4);
   const [tumblerBLevel, setTumblerBLevel] = useState(4);
 
-  const { play: playSample } = useSampler();
+  const { play: playSample, unlock } = useSampler();
+  const toggleTransport = useCallback(() => {
+    if (!playing) void unlock().catch((error) => console.error("Could not start audio", error));
+    togglePlaying();
+  }, [playing, togglePlaying, unlock]);
 
   /**
    * The current array of sounds that should be playing on this beat.
@@ -136,6 +139,7 @@ const PocketOperator = ({
    */
   const onButtonClick = useCallback(
     (buttonNumber: number) => {
+      if (!isPadNumber(buttonNumber)) return;
       const currentButtonIndex = buttonNumber - 1;
 
       switch (selectingMode) {
@@ -183,14 +187,17 @@ const PocketOperator = ({
    */
   useEffect(() => {
     // soundsPlaying are 1 indexed, playSample is 0 indexed
-    playSample(soundsPlaying.map((n) => n - 1));
+    if (!soundsPlaying.length) return;
+    let current = true;
+    void playSample(soundsPlaying.map((n) => n - 1), () => current);
+    return () => { current = false; };
   }, [soundsPlaying, playSample]);
 
   const { keyedButtons } = useKeyInteractions({
     onButtonClick,
     setSelectingMode,
     setRecording,
-    setPlaying: togglePlaying,
+    setPlaying: toggleTransport,
     goToNextBPM,
   });
 
@@ -211,37 +218,37 @@ const PocketOperator = ({
 
   return (
     <div className={className}>
-      <div
+      <button
+        type="button"
         className={cn(classes.leftCutout, "importPatternsButton")}
-        role="button"
         aria-label="Upload patterns"
         onClick={() =>
           importPatternFile().then(setPatternsFromFile).catch(setUploadFailed)
         }
       >
-        <div>JAM</div>
-        <div className={classes.tooltip1}>
+        <span>JAM</span>
+        <span className={classes.tooltip1}>
           <span className={classes.tooltipText}>
             Upload your patterns from disk.
           </span>
-        </div>
-      </div>
+        </span>
+      </button>
       <div className={classes.operatorText}>
         <div>pocket operator</div>
       </div>
-      <div
+      <button
+        type="button"
         className={cn(classes.rightCutout, "exportPatternsButton")}
-        role="button"
         aria-label="Export patterns"
         onClick={() => exportPatternFile(patterns)}
       >
         <GoodEnoughArrow />
-        <div className={classes.tooltip2}>
+        <span className={classes.tooltip2}>
           <span className={classes.tooltipText}>
             Export and download your patterns.
           </span>
-        </div>
-      </div>
+        </span>
+      </button>
       <LCD
         uploadingState={uploadingState}
         selectedSound={selectedSound}
@@ -334,7 +341,7 @@ const PocketOperator = ({
           <Button
             status={playing ? ButtonStatus.NOTED : ButtonStatus.NONE}
             ariaLabel="playButton"
-            onClick={togglePlaying}
+            onClick={toggleTransport}
           >
             <Play width={16} height={16} />
           </Button>

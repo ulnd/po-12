@@ -101,6 +101,10 @@
 }
 
 .patternIndicator {
+  border: 0;
+  color: inherit;
+  font-family: inherit;
+  background: transparent;
   grid-row: lcd-main;
   grid-column: lcd-left;
   display: flex;

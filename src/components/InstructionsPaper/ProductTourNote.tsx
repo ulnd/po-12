@@ -111,9 +111,9 @@ const ProductTourNote = ({
   const wordsSeenSoFar = useRef("");
   const currentCharIndex = useRef(0);
   const queuedChars = useRef<{ char: string; classNameToClick: string }[]>([]);
-  const animationIntervalRef = useRef<NodeJS.Timeout | null>(null);
-  const startDelayTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-  const sentencePauseTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const animationIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const startDelayTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const sentencePauseTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastStepIndexRef = useRef(stepIndex);
 
   const clearAnimationTimers = () => {

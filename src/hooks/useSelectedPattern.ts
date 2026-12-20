@@ -1,3 +1,4 @@
+import { isPadNumber } from "@/lib/utils";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { useState, useEffect, useRef } from "react";
 import type { Pattern } from "@/lib/types";
@@ -18,7 +19,8 @@ const useSelectedPattern = ({
 }) => {
   const [selectedPattern, setSelectedPattern] = useLocalStorage(
     "pocketOperatorSelectedPattern",
-    1
+    1,
+    isPadNumber
   );
 
   const [queuedSelectedPattern, queueSelectedPattern] = useState<number | null>(

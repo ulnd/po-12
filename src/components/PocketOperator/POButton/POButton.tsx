@@ -77,6 +77,17 @@ const Button = ({
         role="button"
         id={buttonLabel}
         aria-label={buttonLabel}
+        aria-disabled={Boolean(disabledBecause)}
+        onClick={(event) => {
+          if (disabledBecause || event.detail !== 0) return;
+          onClick?.();
+          onRelease?.();
+        }}
+        onKeyDown={(event) => {
+          if (event.key !== "Enter" && event.key !== " ") return;
+          event.preventDefault();
+          if (!event.repeat && !disabledBecause) event.currentTarget.click();
+        }}
         tabIndex={disabledBecause ? -1 : 0}
         className={cn(classes.input, !disabledBecause && getClassName(status))}
         onPointerDown={(e) => {
@@ -91,7 +102,9 @@ const Button = ({
 
           // Prevent focus on click.
           e.preventDefault();
-          e.currentTarget.releasePointerCapture(e.pointerId);
+          if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+            e.currentTarget.releasePointerCapture(e.pointerId);
+          }
         }}
         onMouseEnter={(e) => {
           if (disabledBecause) {
@@ -106,6 +119,9 @@ const Button = ({
           }
 
           e.currentTarget.classList.remove(classes.userTriggeredHoverButton);
+        }}
+        onPointerCancel={(e) => {
+          e.currentTarget.classList.remove(classes.userTriggeredActiveButton);
         }}
         onPointerUp={(e) => {
           if (disabledBecause) {

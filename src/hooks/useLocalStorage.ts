@@ -1,44 +1,37 @@
-import { useEffect, useCallback, useState } from "react";
+import { useEffect, useState } from "react";
 import type { Dispatch, SetStateAction } from "react";
 
-/**
- * Hook that manages a value in localStorage
- * @param key - The key to store the value under
- * @param initialValue - The initial value to store
- * @returns [value, setValue]
- */
 const useLocalStorage = <T>(
   key: string,
-  initialValue: T
+  initialValue: T,
+  isValid: (value: unknown) => boolean
 ): [T, Dispatch<SetStateAction<T>>] => {
-  const [storedValue, setStoredValue] = useState<T>(initialValue);
+  const [storedValue, setStoredValue] = useState<T>(() => {
+    try {
+      const item = window.localStorage.getItem(key);
+      if (item !== null) {
+        const value: unknown = JSON.parse(item);
+        if (isValid(value)) return value as T;
+      }
+    } catch {
+      // Storage may be unavailable or contain malformed JSON.
+    }
+    return initialValue;
+  });
 
   useEffect(() => {
-    const item = window.localStorage.getItem(key);
-    if (item) {
-      setStoredValue(JSON.parse(item));
+    try {
+      if (storedValue === undefined) {
+        window.localStorage.removeItem(key);
+      } else {
+        window.localStorage.setItem(key, JSON.stringify(storedValue));
+      }
+    } catch {
+      // Keep the session usable when storage is unavailable or full.
     }
+  }, [key, storedValue]);
 
-    // the key should never change
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  const setValue = useCallback(
-    (value: SetStateAction<T>) => {
-      setStoredValue((curValue) => {
-        const newValue = value instanceof Function ? value(curValue) : value;
-        if (typeof window !== "undefined") {
-          window.localStorage.setItem(key, JSON.stringify(newValue));
-        }
-        return newValue;
-      });
-    },
-    // the key should never change
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    []
-  );
-
-  return [storedValue, setValue];
+  return [storedValue, setStoredValue];
 };
 
 export { useLocalStorage };

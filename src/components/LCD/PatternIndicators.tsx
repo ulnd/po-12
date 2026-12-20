@@ -1,5 +1,4 @@
 import classes from "./lcd.module.scss";
-import type { Dispatch, SetStateAction } from "react";
 
 const selectPatternVariant = (patternVariant: number) => {
   const mapping = {
@@ -156,7 +155,7 @@ const SinglePatternIndicator = ({
 
 interface PatternIndicatorProps {
   selectedPattern: number;
-  setSelectedPattern: Dispatch<SetStateAction<number>>;
+  setSelectedPattern: (pattern: number) => void;
   queuedSelectedPattern: number | null;
   currentBeat: number;
 }
@@ -169,13 +168,10 @@ const PatternIndicators = ({
   currentBeat,
 }: PatternIndicatorProps) => {
   return (
-    <div
+    <button type="button" aria-label="Next pattern"
       className={classes.patternIndicator}
-      role="button"
       onClick={() =>
-        setSelectedPattern?.((currentPattern: number) =>
-          currentPattern === 16 ? 1 : currentPattern + 1,
-        )
+        setSelectedPattern((queuedSelectedPattern ?? selectedPattern) % 16 + 1)
       }
     >
       <SinglePatternIndicator
@@ -211,7 +207,7 @@ const PatternIndicators = ({
         }
         hideRHS
       />
-    </div>
+    </button>
   );
 };
 
